@@ -1,0 +1,166 @@
+<!-- CSS -->
+<style>
+  .suricata-stage {
+    position: absolute;
+    top: 0;
+    right: 42px;
+    width: 64px;
+    height: 44px;
+    overflow: hidden;
+    z-index: 1;
+    pointer-events: auto;
+  }
+
+  .suricata-character {
+    width: 64px;
+    height: 50px;
+    transform: translateY(44px) rotate(0deg);
+    animation: suricataToonIdle 7.8s ease-in-out infinite;
+    cursor: pointer;
+    transform-origin: 50% 92%;
+  }
+
+  .suricata-stage:hover .suricata-character:not(.smiling-hide) {
+    animation: none;
+    transform: translateY(4px) rotate(-4deg);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Estado al tocarla: sonríe, sube un poquito y luego se esconde */
+  .suricata-character.smiling-hide {
+    animation: suricataSmileAndHide 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: none;
+  }
+
+  .mouth-normal {
+    opacity: 1;
+    transition: opacity 0.15s ease;
+  }
+
+  .mouth-smile {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .blush-mark {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .suricata-character.smiling-hide .mouth-normal {
+    opacity: 0;
+  }
+
+  .suricata-character.smiling-hide .mouth-smile,
+  .suricata-character.smiling-hide .blush-mark {
+    opacity: 1;
+  }
+
+  @keyframes suricataToonIdle {
+    0%, 60%, 100% { transform: translateY(44px) rotate(0deg); }
+    66%, 90% { transform: translateY(5px) rotate(0deg); }
+    72% { transform: translateY(5px) rotate(-6deg); }
+    80% { transform: translateY(5px) rotate(6deg); }
+  }
+
+  @keyframes suricataSmileAndHide {
+    0% {
+      transform: translateY(5px) rotate(0deg) scale(1);
+    }
+    20% {
+      transform: translateY(2px) rotate(-4deg) scale(1.04);
+    }
+    55% {
+      transform: translateY(3px) rotate(3deg) scale(1.03);
+    }
+    100% {
+      transform: translateY(46px) rotate(0deg) scale(0.98);
+    }
+  }
+</style>
+
+<!-- HTML -->
+<div class="suricata-stage" title="¡Tócame!">
+  <div class="suricata-character" id="suricataBtn" role="button" tabindex="0" aria-label="Suricata">
+    <svg viewBox="0 0 80 68" width="64" height="50" aria-hidden="true">
+      <defs>
+        <linearGradient id="furGradSmile" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e3a869" />
+          <stop offset="100%" stop-color="#b8793e" />
+        </linearGradient>
+        <linearGradient id="cheekGradSmile" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f7dfb9" />
+          <stop offset="100%" stop-color="#e5be8e" />
+        </linearGradient>
+      </defs>
+
+      <!-- Orejas estilo caricatura -->
+      <path d="M21 23 C12 18 11 31 20 34 Z" fill="#4f2e14" stroke="#2c1809" stroke-width="1.6" />
+      <path d="M20 24.5 C15 22 14.5 29 20 31 Z" fill="#8c562b" />
+      <path d="M59 23 C68 18 69 31 60 34 Z" fill="#4f2e14" stroke="#2c1809" stroke-width="1.6" />
+      <path d="M60 24.5 C65 22 65.5 29 60 31 Z" fill="#8c562b" />
+
+      <!-- Cabeza y cuello -->
+      <path d="M23 22 C24 10 56 10 57 22 C59 33 55 43 52 54 L28 54 C25 43 21 33 23 22 Z"
+            fill="url(#furGradSmile)" stroke="#2c1809" stroke-width="1.8" stroke-linejoin="round" />
+
+      <!-- Zona clara de mejillas y hocico -->
+      <path d="M23 29 C22 39 29 46 40 46 C51 46 58 39 57 29 C52 31 46 31 40 30 C34 31 28 31 23 29 Z"
+            fill="url(#cheekGradSmile)" />
+
+      <!-- Parches oscuros sutiles alrededor de los ojos -->
+      <ellipse cx="29.5" cy="25.5" rx="7.2" ry="7.8" fill="#5e3718" opacity="0.72" />
+      <ellipse cx="50.5" cy="25.5" rx="7.2" ry="7.8" fill="#5e3718" opacity="0.72" />
+
+      <!-- Rubor al sonreír -->
+      <ellipse class="blush-mark" cx="25.5" cy="34.5" rx="3.4" ry="1.8" fill="#e87a64" opacity="0.55" />
+      <ellipse class="blush-mark" cx="54.5" cy="34.5" rx="3.4" ry="1.8" fill="#e87a64" opacity="0.55" />
+
+      <!-- Ojos grandes expresivos -->
+      <circle cx="30" cy="25.5" r="5.6" fill="#261206" stroke="#2c1809" stroke-width="1.2" />
+      <circle cx="50" cy="25.5" r="5.6" fill="#261206" stroke="#2c1809" stroke-width="1.2" />
+
+      <!-- Brillos de los ojos -->
+      <circle cx="32" cy="23.3" r="2.1" fill="#ffffff" />
+      <circle cx="28.3" cy="27.2" r="1" fill="#ffffff" opacity="0.85" />
+      <circle cx="52" cy="23.3" r="2.1" fill="#ffffff" />
+      <circle cx="48.3" cy="27.2" r="1" fill="#ffffff" opacity="0.85" />
+
+      <!-- Nariz -->
+      <ellipse cx="40" cy="33.5" rx="4.2" ry="2.8" fill="#3a2010" stroke="#221107" stroke-width="1.2" />
+      <ellipse cx="38.8" cy="32.6" rx="1.3" ry="0.7" fill="#a87b56" opacity="0.75" />
+
+      <!-- Boca normal -->
+      <path class="mouth-normal" d="M33.5 38 Q40 42.5 46.5 38" stroke="#3a2010" stroke-width="1.8" fill="none" stroke-linecap="round" />
+
+      <!-- Sonrisa alegre al tocarla -->
+      <path class="mouth-smile" d="M32 37.5 Q40 45.5 48 37.5 Z" fill="#59261b" stroke="#3a2010" stroke-width="1.6" stroke-linejoin="round" />
+      <path class="mouth-smile" d="M35.5 41.2 Q40 43.8 44.5 41.2" stroke="#f29b88" stroke-width="1.8" fill="none" stroke-linecap="round" />
+    </svg>
+  </div>
+</div>
+
+<!-- JS -->
+<script>
+  (() => {
+    const btn = document.getElementById("suricataBtn");
+    if (!btn) return;
+
+    function triggerSmileAndHide() {
+      if (btn.classList.contains("smiling-hide")) return;
+      btn.classList.add("smiling-hide");
+
+      setTimeout(() => {
+        btn.classList.remove("smiling-hide");
+      }, 1500);
+    }
+
+    btn.addEventListener("click", triggerSmileAndHide);
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        triggerSmileAndHide();
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nia AI — Diseño de Interfaz</title>
+  <style>
+    :root {
+      --bg-main: #051F20;
+      --bg-glow: radial-gradient(circle at 50% 25%, rgba(35, 83, 71, 0.34), transparent 62%);
+      --bg-sidebar: rgba(11, 43, 38, 0.94);
+      --bg-surface: #163832;
+      --bg-surface-hover: #235347;
+      --border: rgba(142, 182, 155, 0.2);
+      --text-primary: #DAF1DE;
+      --text-muted: #8EB69B;
+      --accent: #8EB69B;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-main);
+      background-image: var(--bg-glow);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(218, 241, 222, 0.28);
+      pointer-events: none;
+      animation: rippleAnim 0.55s var(--ease-spring) forwards;
+    }
+
+    .send-btn .ripple-wave {
+      background: rgba(5, 31, 32, 0.25);
+    }
+
+    .sidebar {
+      width: 325px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 17px;
+      gap: 17px;
+      transition: width 0.28s var(--ease-spring), padding 0.28s var(--ease-spring);
+    }
+
+    .sidebar.collapsed {
+      width: 75px;
+      padding: 17px 12px;
+      align-items: center;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sidebar-trigger {
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      padding: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition:
+        background 0.2s ease,
+        transform 0.28s var(--ease-spring);
+    }
+
+    .sidebar-trigger:hover {
+      background: rgba(35, 83, 71, 0.45);
+      transform: translateY(-1px) scale(1.05);
+    }
+
+    .sidebar-trigger:active {
+      transform: scale(0.92) rotate(-6deg);
+    }
+
+    .sidebar-trigger.pulse-mascot .brand-logo {
+      animation: mascotHop 0.45s var(--ease-spring);
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: block;
+      object-fit: cover;
+      object-position: center 42%;
+      border-radius: 10px;
+      transition: transform 0.25s var(--ease-spring);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        transform 0.22s var(--ease-spring),
+        color 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    #attachBtn:hover {
+      transform: translateY(-1px) rotate(90deg);
+    }
+
+    #attachBtn:active {
+      transform: scale(0.88) rotate(90deg);
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .history-header .section-title {
+      margin-bottom: 0;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .filter-icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+      padding: 4px 8px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .filter-icon-btn:hover,
+    .filter-icon-btn.active {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .sidebar.collapsed .section-title,
+    .sidebar.collapsed .history-header,
+    .sidebar.collapsed .history-section,
+    .sidebar.collapsed .doc-name,
+    .sidebar.collapsed .new-chat-label,
+    .sidebar.collapsed .brand-name {
+      display: none;
+    }
+
+    .sidebar.collapsed .brand-header {
+      justify-content: center;
+      gap: 0;
+    }
+
+    .sidebar.collapsed .new-chat-btn {
+      width: 48px;
+      height: 48px;
+      justify-content: center;
+      padding: 0;
+      border-radius: 12px;
+    }
+
+    .sidebar.collapsed .docs-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sidebar.collapsed .doc-list {
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar.collapsed .doc-chip {
+      width: 41px;
+      height: 29px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 10px;
+    }
+
+    .new-chat-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 17px;
+      transition:
+        background 0.2s ease,
+        transform 0.22s var(--ease-spring);
+    }
+
+    .new-chat-btn .plus-icon {
+      display: inline-flex;
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .new-chat-btn:hover {
+      background: rgba(35, 83, 71, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .new-chat-btn:hover .plus-icon {
+      transform: rotate(90deg);
+    }
+
+    .new-chat-btn:active {
+      transform: scale(0.97);
+    }
+
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .doc-chip {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 16px;
+      color: var(--text-muted);
+      background: rgba(22, 56, 50, 0.35);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition:
+        all 0.2s var(--ease-spring),
+        transform 0.2s var(--ease-spring);
+    }
+
+    .doc-chip:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-color: var(--border);
+      transform: translateX(3px);
+    }
+
+    .sidebar.collapsed .doc-chip:hover {
+      transform: scale(1.08);
+    }
+
+    .doc-chip:active {
+      transform: scale(0.97);
+    }
+
+    .doc-chip.active {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-color: rgba(142, 182, 155, 0.48);
+      box-shadow: inset 0 0 0 1px rgba(142, 182, 155, 0.14);
+    }
+
+    .doc-indicator {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--accent);
+      transform: scale(0.75);
+      transition:
+        transform 0.24s var(--ease-spring),
+        background 0.2s ease,
+        box-shadow 0.22s ease;
+    }
+
+    .doc-chip.active .doc-indicator {
+      transform: scale(1);
+      background: var(--text-primary);
+      box-shadow: 0 0 8px rgba(218, 241, 222, 0.35);
+    }
+
+    .history-section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .history-list::-webkit-scrollbar,
+    .doc-list::-webkit-scrollbar,
+    .chat-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 16px;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition:
+        background 0.18s ease,
+        color 0.18s ease,
+        border-color 0.18s ease,
+        transform 0.2s var(--ease-spring);
+    }
+
+    .history-item:hover,
+    .history-item:focus-within {
+      color: var(--text-primary);
+      background: rgba(22, 56, 50, 0.55);
+      border-color: var(--border);
+      transform: translateX(2px);
+    }
+
+    .history-item.active {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-color: rgba(142, 182, 155, 0.42);
+      font-weight: 500;
+    }
+
+    .history-title {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .history-action-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.18s var(--ease-spring);
+    }
+
+    .history-action-btn.pinned {
+      color: #ffffff;
+    }
+
+    .history-action-btn:hover {
+      color: #ffffff;
+      background: var(--bg-surface-hover);
+      transform: scale(1.12);
+    }
+
+    .history-action-btn.delete-btn {
+      opacity: 0;
+      font-size: 14px;
+    }
+
+    .history-item:hover .history-action-btn.delete-btn,
+    .history-item:focus-within .history-action-btn.delete-btn {
+      opacity: 0.78;
+    }
+
+    @media (hover: none) {
+      .history-action-btn.delete-btn {
+        opacity: 0.65;
+      }
+    }
+
+    .history-action-btn.delete-btn:hover,
+    .history-action-btn.delete-btn:focus-visible {
+      opacity: 1;
+      color: #fca5a5;
+    }
+
+    .history-empty {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      opacity: 0.75;
+      padding: 10px 12px;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-width: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 17px 29px;
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    #activeFilterText {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+    }
+
+    .badge:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: 24px 29px 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chat-inner {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .welcome {
+      margin: auto 0;
+      text-align: center;
+      padding: 48px 20px;
+      animation: fadeIn 0.35s var(--ease-spring);
+    }
+
+    .welcome h1 {
+      font-size: clamp(1.94rem, 3.6vw, 2.66rem);
+      font-weight: 500;
+      margin-bottom: 22px;
+      line-height: 1.22;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .suggestion-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 17px;
+      border-radius: 999px;
+      font-size: 16px;
+      cursor: pointer;
+      transition:
+        color 0.18s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.24s var(--ease-spring),
+        box-shadow 0.24s var(--ease-spring);
+    }
+
+    .suggestion-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-hover);
+      border-color: rgba(218, 241, 222, 0.36);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 20px rgba(5, 31, 32, 0.55);
+    }
+
+    .suggestion-btn:active {
+      transform: scale(0.96);
+    }
+
+    .msg-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-width: 88%;
+      animation: slideUp 0.25s var(--ease-spring);
+    }
+
+    .msg-wrap.user { align-self: flex-end; }
+    .msg-wrap.assistant { align-self: flex-start; }
+
+    .msg {
+      padding: 17px 22px;
+      border-radius: 19px;
+      line-height: 1.58;
+      font-size: 18px;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .msg.user {
+      background: var(--bg-surface-hover);
+      border: 1px solid rgba(142, 182, 155, 0.35);
+      color: var(--text-primary);
+    }
+
+    .msg.assistant {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .msg.assistant.typing-only {
+      background: transparent;
+      border: none;
+      padding: 6px 4px;
+      border-radius: 0;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 10px;
+      padding-left: 4px;
+      opacity: 0.78;
+      transition: opacity 0.15s ease;
+    }
+
+    .msg-wrap:hover .msg-actions,
+    .msg-wrap:focus-within .msg-actions { opacity: 1; }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      padding: 5px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition:
+        color 0.16s ease,
+        background 0.16s ease,
+        border-color 0.16s ease,
+        transform 0.2s var(--ease-spring);
+    }
+
+    .copy-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.94);
+    }
+
+    .copy-btn.copied {
+      color: var(--bg-main);
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      transform: scale(1.04);
+    }
+
+    .typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 2px;
+    }
+
+    .typing span {
+      width: 8.5px;
+      height: 8.5px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.18s; }
+    .typing span:nth-child(3) { animation-delay: 0.36s; }
+
+    .sources {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 14.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .source-pill {
+      background: rgba(142, 182, 155, 0.15);
+      color: var(--text-primary);
+      border: 1px solid rgba(142, 182, 155, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      transition: transform 0.18s var(--ease-spring), background 0.18s ease;
+    }
+
+    .source-pill:hover {
+      background: rgba(142, 182, 155, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .composer-wrap {
+      position: absolute;
+      bottom: 26px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0 24px;
+      pointer-events: none;
+    }
+
+    .composer-dock {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      padding-top: 56px;
+      pointer-events: none;
+    }
+
+    .suricata-stage {
+      position: absolute;
+      top: 0;
+      right: 54px;
+      width: 92px;
+      height: 64px;
+      overflow: hidden;
+      z-index: 1;
+      pointer-events: auto;
+    }
+
+    .suricata-character {
+      width: 92px;
+      height: 72px;
+      transform: translateY(74px) rotate(0deg);
+      animation: suricataToonIdle 8.5s ease-in-out infinite;
+      cursor: pointer;
+      transform-origin: 50% 92%;
+    }
+
+    .suricata-character.smiling-hide {
+      animation: suricataSmileAndHide 1.35s var(--ease-spring) forwards;
+      pointer-events: none;
+    }
+
+    .mouth-normal {
+      opacity: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    .mouth-smile,
+    .blush-mark {
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .suricata-character.smiling-hide .mouth-normal {
+      opacity: 0;
+    }
+
+    .suricata-character.smiling-hide .mouth-smile,
+    .suricata-character.smiling-hide .blush-mark {
+      opacity: 1;
+    }
+
+    @keyframes suricataToonIdle {
+      0%, 64%, 100% { transform: translateY(74px) rotate(0deg); }
+      70%, 91% { transform: translateY(4px) rotate(0deg); }
+      75% { transform: translateY(4px) rotate(-5deg); }
+      83% { transform: translateY(4px) rotate(5deg); }
+    }
+
+    @keyframes suricataSmileAndHide {
+      0% {
+        transform: translateY(4px) rotate(0deg) scale(1);
+      }
+      22% {
+        transform: translateY(2px) rotate(-3deg) scale(1.03);
+      }
+      55% {
+        transform: translateY(3px) rotate(3deg) scale(1.02);
+      }
+      100% {
+        transform: translateY(74px) rotate(0deg) scale(0.98);
+      }
+    }
+
+    .composer {
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+      width: 100%;
+      background: rgba(22, 56, 50, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(142, 182, 155, 0.28);
+      border-radius: 34px;
+      padding: 12px 17px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(5, 31, 32, 0.72);
+      transition: border-color 0.22s ease, box-shadow 0.25s var(--ease-spring), transform 0.25s var(--ease-spring);
+    }
+
+    .composer:focus-within {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 22px 48px rgba(35, 83, 71, 0.38);
+    }
+
+    .composer input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 18px;
+      padding: 7px 5px;
+      min-width: 0;
+    }
+
+    .composer input::placeholder { color: var(--text-muted); }
+
+    .mode-select {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      outline: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 7px 10px;
+      border-radius: 12px;
+      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mode-select:hover {
+      color: var(--text-primary);
+      background: rgba(35, 83, 71, 0.55);
+      border-color: var(--border);
+    }
+
+    .mode-select option {
+      background: #0B2B26;
+      color: var(--text-primary);
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: var(--bg-main);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition:
+        transform 0.24s var(--ease-spring),
+        box-shadow 0.22s ease,
+        background 0.18s ease;
+    }
+
+    .send-btn:hover {
+      background: var(--text-primary);
+      transform: translateY(-2px) scale(1.08);
+      box-shadow: 0 8px 20px rgba(142, 182, 155, 0.28);
+    }
+
+    .send-btn:active {
+      transform: scale(0.9) translateY(0);
+    }
+
+    .send-btn.sent .arrow-glyph {
+      animation: arrowLaunch 0.35s var(--ease-spring);
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
+
+    @keyframes mascotHop {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.16) rotate(-10deg); }
+      70% { transform: scale(0.96) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes arrowLaunch {
+      0% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-5px) scale(1.15); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar collapsed" id="sidebar">
+    <div class="sidebar-top">
+      <div class="brand-header">
+        <button
+          type="button"
+          class="sidebar-trigger ripple-host"
+          id="toggleSidebar"
+          title="Abrir o contraer barra lateral"
+          aria-label="Abrir o contraer barra lateral"
+        >
+          <img
+            src="LogoNiaAI.png"
+            alt="Logo Nia AI"
+            class="brand-logo"
+          />
+        </button>
+        <span class="brand-name" id="aiName">Nia AI</span>
+      </div>
+    </div>
+
+    <button class="new-chat-btn ripple-host" id="newChatBtn" title="Nueva consulta">
+      <span class="plus-icon">＋</span>
+      <span class="new-chat-label">Nueva consulta</span>
+    </button>
+
+    <div class="docs-section">
+      <div class="section-title">DOCUMENTOS</div>
+      <div class="doc-list" id="docList">
+        <div class="doc-chip ripple-host active" data-doc="todos" title="Todos los documentos">
+          <span class="doc-indicator" aria-hidden="true"></span>
+          <span class="doc-name">Todos los documentos</span>
+        </div>
+        <div class="doc-chip ripple-host" data-doc="Penal GTO.pdf" title="Penal GTO.pdf">
+          <span class="doc-indicator" aria-hidden="true"></span>
+          <span class="doc-name">Penal GTO.pdf</span>
+        </div>
+        <div class="doc-chip ripple-host" data-doc="reglamento_laboratorio.pdf" title="reglamento_laboratorio.pdf">
+          <span class="doc-indicator" aria-hidden="true"></span>
+          <span class="doc-name">reglamento_laboratorio.pdf</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <div class="history-header">
+        <span class="section-title">Todas</span>
+        <button
+          type="button"
+          class="filter-icon-btn"
+          id="filterPinnedBtn"
+          title="Mostrar solo fijados o todos"
+          aria-label="Filtrar chats fijados"
+        >
+          <span>▼</span>
+        </button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top-bar">
+      <span id="activeFilterText">Contexto: Todos los documentos</span>
+      <span class="badge">Diseño Activo</span>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+      <div class="chat-inner" id="chatInner"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer-dock">
+        <div class="suricata-stage" title="¡Tócame!">
+          <div class="suricata-character" id="suricataBtn" role="button" tabindex="0" aria-label="Suricata de Nia AI">
+            <svg viewBox="0 0 80 68" width="92" height="72" aria-hidden="true">
+              <defs>
+                <linearGradient id="furGradSmile" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e3a869" />
+                  <stop offset="100%" stop-color="#b8793e" />
+                </linearGradient>
+                <linearGradient id="cheekGradSmile" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f7dfb9" />
+                  <stop offset="100%" stop-color="#e5be8e" />
+                </linearGradient>
+              </defs>
+
+              <path d="M21 23 C12 18 11 31 20 34 Z" fill="#4f2e14" stroke="#2c1809" stroke-width="1.6" />
+              <path d="M20 24.5 C15 22 14.5 29 20 31 Z" fill="#8c562b" />
+              <path d="M59 23 C68 18 69 31 60 34 Z" fill="#4f2e14" stroke="#2c1809" stroke-width="1.6" />
+              <path d="M60 24.5 C65 22 65.5 29 60 31 Z" fill="#8c562b" />
+
+              <path d="M23 22 C24 10 56 10 57 22 C59 33 55 43 52 54 L28 54 C25 43 21 33 23 22 Z"
+                    fill="url(#furGradSmile)" stroke="#2c1809" stroke-width="1.8" stroke-linejoin="round" />
+
+              <path d="M23 29 C22 39 29 46 40 46 C51 46 58 39 57 29 C52 31 46 31 40 30 C34 31 28 31 23 29 Z"
+                    fill="url(#cheekGradSmile)" />
+
+              <ellipse cx="29.5" cy="25.5" rx="7.2" ry="7.8" fill="#5e3718" opacity="0.72" />
+              <ellipse cx="50.5" cy="25.5" rx="7.2" ry="7.8" fill="#5e3718" opacity="0.72" />
+
+              <ellipse class="blush-mark" cx="25.5" cy="34.5" rx="3.4" ry="1.8" fill="#e87a64" opacity="0.55" />
+              <ellipse class="blush-mark" cx="54.5" cy="34.5" rx="3.4" ry="1.8" fill="#e87a64" opacity="0.55" />
+
+              <circle cx="30" cy="25.5" r="5.6" fill="#261206" stroke="#2c1809" stroke-width="1.2" />
+              <circle cx="50" cy="25.5" r="5.6" fill="#261206" stroke="#2c1809" stroke-width="1.2" />
+
+              <circle cx="32" cy="23.3" r="2.1" fill="#ffffff" />
+              <circle cx="28.3" cy="27.2" r="1" fill="#ffffff" opacity="0.85" />
+              <circle cx="52" cy="23.3" r="2.1" fill="#ffffff" />
+              <circle cx="48.3" cy="27.2" r="1" fill="#ffffff" opacity="0.85" />
+
+              <ellipse cx="40" cy="33.5" rx="4.2" ry="2.8" fill="#3a2010" stroke="#221107" stroke-width="1.2" />
+              <ellipse cx="38.8" cy="32.6" rx="1.3" ry="0.7" fill="#a87b56" opacity="0.75" />
+
+              <path class="mouth-normal" d="M33.5 38 Q40 42.5 46.5 38" stroke="#3a2010" stroke-width="1.8" fill="none" stroke-linecap="round" />
+
+              <path class="mouth-smile" d="M32 37.5 Q40 45.5 48 37.5 Z" fill="#59261b" stroke="#3a2010" stroke-width="1.6" stroke-linejoin="round" />
+              <path class="mouth-smile" d="M35.5 41.2 Q40 43.8 44.5 41.2" stroke="#f29b88" stroke-width="1.8" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <form class="composer" id="composerForm">
+          <button type="button" class="icon-btn ripple-host" id="attachBtn" title="Subir documento">＋</button>
+          <input type="file" id="fileInput" accept=".pdf,.txt,.md" hidden />
+          <input type="text" id="promptInput" placeholder="Pregunta sobre tus documentos..." autocomplete="off" />
+          <select class="mode-select" id="modeSelect" aria-label="Modo de respuesta">
+            <option value="normal">Estándar</option>
+            <option value="conciso">Conciso</option>
+            <option value="detallado">Detallado</option>
+          </select>
+          <button type="submit" class="send-btn ripple-host" id="sendBtn" title="Enviar">
+            <span class="arrow-glyph" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 19V5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M6.5 10.5L12 5L17.5 10.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const AI_NAME = "Nia AI";
+    const STORAGE_KEY = "nia_ai_chat_history_v1";
+
+    const WELCOME_MESSAGES = [
+      "Hola, soy Nia AI, pregúntame lo que quieras",
+      "Todo listo en el taller. ¿Qué revisamos hoy?",
+      "Todo listo en el laboratorio de ideas. ¿Qué consultamos hoy?",
+      "Todo listo en el vestidor. ¿Qué consultamos hoy?",
+      "Dime, digo hijo, ¿qué consultamos hoy, hijo?",
+      "J.A.R.V.I.S. aquí, señor. ¿Qué revisamos primero?",
+      "¿Viniste a ver o a preguntar?",
+      "Pon esa pregunta horrorosa ahí o verás!!",
+      "¿Qué incertidumbre rodea su existencia?",
+      "Chasqueo los dedos y la mitad de las dudas se va... la otra mitad, la resolvemos.",
+      "Decime, vos qué pregunta tenés?",
+      "¿Qué sección o tema revisamos a continuación?",
+      "¡Hágale pues! ¿Qué duda tiene hoy, parce?",
+      "Do you have any questions?",
+      "Tudo pronto para começar. Qual pergunta você tem?",
+      "Pregúntame, nene.",
+      "¿Qué hay? ¿Quién eres? ¿Qué quieres?",
+      "You can ask me, user.",
+      "El camino al éxito empieza con una pregunta.",
+      "¿Qué aspecto te gustaría comprobar hoy?"
+    ];
+
+    const SUGGESTION_POOL = [
+      { label: "Artículos 34 y 35", query: "¿Qué establecen los artículos 34 y 35 en los documentos disponibles?" },
+      { label: "Reglamento de laboratorio", query: "¿Cuáles son las normas generales y de conducta de reglamento_laboratorio.pdf?" },
+      { label: "Fracción XI derogada", query: "¿Qué se menciona sobre disposiciones derogadas o la fracción XI en el texto?" },
+      { label: "Causas de justificación", query: "¿Qué causas de justificación o excluyentes se regulan en Penal GTO.pdf?" },
+      { label: "Equipo de protección", query: "¿Qué vestimenta o equipo de protección se indica en reglamento_laboratorio.pdf?" },
+      { label: "Sanciones y faltas", query: "¿Qué faltas, sanciones o consecuencias se establecen en reglamento_laboratorio.pdf?" },
+      { label: "Legítima defensa", query: "¿Qué señala Penal GTO.pdf sobre legítima defensa y sus requisitos?" },
+      { label: "Ingreso al laboratorio", query: "¿Cuáles son las condiciones de acceso y permanencia en reglamento_laboratorio.pdf?" },
+      { label: "Exceso en los límites", query: "¿Qué regula Penal GTO.pdf respecto al exceso en los límites de una justificación?" },
+      { label: "Seguridad en laboratorio", query: "¿Qué medidas de seguridad y prevención aparecen en reglamento_laboratorio.pdf?" },
+      { label: "Delitos y penas", query: "¿Qué tipos penales, conductas o penas se abordan en Penal GTO.pdf?" },
+      { label: "Incidentes y reportes", query: "¿Qué se debe hacer ante fallas, daños o incidentes según reglamento_laboratorio.pdf?" },
+      { label: "Reglas de aplicación", query: "¿Qué reglas generales de aplicación e interpretación aparecen en Penal GTO.pdf?" },
+      { label: "Deberes de usuarios", query: "¿Qué obligaciones y responsabilidades tienen los usuarios en reglamento_laboratorio.pdf?" },
+      { label: "Participación y formas", query: "¿Qué se establece en Penal GTO.pdf sobre las formas de intervención o comisión?" },
+      { label: "Materiales y sustancias", query: "¿Qué normas aplican al uso de materiales, reactivos o sustancias en el laboratorio?" },
+      { label: "Alcance de los textos", query: "¿Cuál es el objeto y ámbito de aplicación principal de Penal GTO.pdf?" },
+      { label: "Equipo e instalaciones", query: "¿Qué disposiciones regulan el uso de equipos, mesas o áreas en reglamento_laboratorio.pdf?" },
+      { label: "Consecuencias jurídicas", query: "¿Qué consecuencias jurídicas o medidas se prevén en Penal GTO.pdf?" },
+      { label: "Resumen de ambos PDF", query: "Resume los temas principales de Penal GTO.pdf y reglamento_laboratorio.pdf" }
+    ];
+
+    const PIN_SVG = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M16 3l5 5-2.5 2.5-1.4-1.4-4.2 4.2 1.4 3.5-2.1 2.1-3.2-3.2-4.6 4.6-1.4-1.4 4.6-4.6-3.2-3.2 2.1-2.1 3.5 1.4 4.2-4.2-1.4-1.4L16 3z" />
+      </svg>
+    `;
+
+    const sidebar = document.getElementById("sidebar");
+    const toggleSidebar = document.getElementById("toggleSidebar");
+    const aiNameEl = document.getElementById("aiName");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const docList = document.getElementById("docList");
+    const historyList = document.getElementById("historyList");
+    const filterPinnedBtn = document.getElementById("filterPinnedBtn");
+    const activeFilterText = document.getElementById("activeFilterText");
+    const chatContainer = document.getElementById("chatContainer");
+    const chatInner = document.getElementById("chatInner");
+    const composerForm = document.getElementById("composerForm");
+    const promptInput = document.getElementById("promptInput");
+    const modeSelect = document.getElementById("modeSelect");
+    const attachBtn = document.getElementById("attachBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const fileInput = document.getElementById("fileInput");
+    const suricataBtn = document.getElementById("suricataBtn");
+
+    aiNameEl.textContent = AI_NAME;
+    document.title = `${AI_NAME} — Diseño de Interfaz`;
+
+    let selectedDoc = "todos";
+    let lastWelcomeIndex = -1;
+    let lastSuggestionLabels = [];
+    let onlyPinned = false;
+    let isSending = false;
+
+    const DEFAULT_CHATS = [
+      {
+        id: "chat-seed-1",
+        title: "Consulta de documentos",
+        pinned: true,
+        doc: "Penal GTO.pdf",
+        messages: [
+          { role: "user", text: "¿Qué establece el artículo 34 cuando alguien actúa justificadamente pero excede los límites?", sources: [] },
+          {
+            role: "assistant",
+            text: "Vista previa de consulta sobre Penal GTO.pdf para el artículo 34 sobre exceso en causas de justificación.",
+            sources: ["Penal GTO.pdf · Pág. 9"]
+          }
+        ]
+      },
+      {
+        id: "chat-seed-2",
+        title: "Diseño de Asistente",
+        pinned: false,
+        doc: "todos",
+        messages: []
+      }
+    ];
+
+    function cloneDefaultChats() {
+      return DEFAULT_CHATS.map((c) => ({
+        ...c,
+        messages: c.messages.map((m) => ({ ...m, sources: [...(m.sources || [])] }))
+      }));
+    }
+
+    function loadChats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultChats();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : cloneDefaultChats();
+      } catch {
+        return cloneDefaultChats();
+      }
+    }
+
+    function saveChats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+      } catch {
+        // Ignorar errores de almacenamiento si el navegador restringe localStorage
+      }
+    }
+
+    let chats = loadChats();
+    let activeChatId = null;
+
+    function getActiveChat() {
+      return chats.find((c) => c.id === activeChatId) || null;
+    }
+
+    function spawnRipple(el, event) {
+      if (!el || !el.classList.contains("ripple-host")) return;
+      const rect = el.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 1.4;
+      const hasCoords = event && typeof event.clientX === "number" && event.clientX > 0;
+      const x = hasCoords ? event.clientX - rect.left - size / 2 : rect.width / 2 - size / 2;
+      const y = hasCoords ? event.clientY - rect.top - size / 2 : rect.height / 2 - size / 2;
+
+      const wave = document.createElement("span");
+      wave.className = "ripple-wave";
+      wave.style.width = `${size}px`;
+      wave.style.height = `${size}px`;
+      wave.style.left = `${x}px`;
+      wave.style.top = `${y}px`;
+      el.appendChild(wave);
+      wave.addEventListener("animationend", () => wave.remove(), { once: true });
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target.closest(".ripple-host");
+      if (target) spawnRipple(target, e);
+    });
+
+    function triggerSuricataSmileAndHide() {
+      if (!suricataBtn || suricataBtn.classList.contains("smiling-hide")) return;
+      suricataBtn.classList.add("smiling-hide");
+      setTimeout(() => {
+        suricataBtn.classList.remove("smiling-hide");
+      }, 1500);
+    }
+
+    if (suricataBtn) {
+      suricataBtn.addEventListener("click", triggerSuricataSmileAndHide);
+      suricataBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerSuricataSmileAndHide();
+        }
+      });
+    }
+
+    function getRandomWelcomeMessage() {
+      if (WELCOME_MESSAGES.length <= 1) return WELCOME_MESSAGES[0];
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * WELCOME_MESSAGES.length);
+      } while (idx === lastWelcomeIndex);
+      lastWelcomeIndex = idx;
+      return WELCOME_MESSAGES[idx];
+    }
+
+    function getRandomSuggestions(count = 3) {
+      const available = SUGGESTION_POOL.filter((item) => !lastSuggestionLabels.includes(item.label));
+      const source = available.length >= count ? available : [...SUGGESTION_POOL];
+      const copy = [...source];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      const picked = copy.slice(0, count);
+      lastSuggestionLabels = picked.map((item) => item.label);
+      return picked;
+    }
+
+    function updateFilterText() {
+      activeFilterText.textContent = selectedDoc === "todos"
+        ? "Contexto: Todos los documentos"
+        : `Contexto: ${selectedDoc}`;
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = "";
+      const sorted = [...chats]
+        .filter((c) => !onlyPinned || Boolean(c.pinned))
+        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+
+      if (!sorted.length) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = onlyPinned ? "Sin chats fijados" : "Sin chats recientes";
+        historyList.appendChild(empty);
+        return;
+      }
+
+      sorted.forEach((chat) => {
+        const item = document.createElement("div");
+        item.className = `history-item${chat.id === activeChatId ? " active" : ""}`;
+        item.title = chat.title;
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "history-title";
+        titleSpan.textContent = chat.title || "Consulta";
+
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+
+        const pinBtn = document.createElement("button");
+        pinBtn.type = "button";
+        pinBtn.className = `history-action-btn${chat.pinned ? " pinned" : ""}`;
+        pinBtn.title = chat.pinned ? "Desfijar chat" : "Fijar chat";
+        pinBtn.setAttribute("aria-label", chat.pinned ? "Desfijar chat" : "Fijar chat");
+        pinBtn.innerHTML = PIN_SVG;
+        pinBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          chat.pinned = !chat.pinned;
+          saveChats();
+          renderHistory();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "history-action-btn delete-btn";
+        delBtn.title = "Eliminar chat";
+        delBtn.setAttribute("aria-label", "Eliminar chat");
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          chats = chats.filter((c) => c.id !== chat.id);
+          if (activeChatId === chat.id) {
+            activeChatId = null;
+          }
+          saveChats();
+          renderHistory();
+          renderChat();
+        });
+
+        item.addEventListener("click", () => {
+          activeChatId = chat.id;
+          if (chat.doc) {
+            selectedDoc = chat.doc;
+            document.querySelectorAll(".doc-chip").forEach((chip) => {
+              chip.classList.toggle("active", chip.dataset.doc === selectedDoc);
+            });
+            updateFilterText();
+          }
+          renderHistory();
+          renderChat();
+        });
+
+        actions.appendChild(pinBtn);
+        actions.appendChild(delBtn);
+        item.appendChild(titleSpan);
+        item.appendChild(actions);
+        historyList.appendChild(item);
+      });
+    }
+
+    function appendMessageNode(role, text, sources = [], { typing = false } = {}) {
+      const wrap = document.createElement("div");
+      wrap.className = `msg-wrap ${role}`;
+
+      const msg = document.createElement("div");
+      msg.className = `msg ${role}${typing ? " typing-only" : ""}`;
+
+      if (typing) {
+        msg.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+        wrap.appendChild(msg);
+        chatInner.appendChild(wrap);
+        return { wrap, msg };
+      }
+
+      msg.textContent = text;
+
+      if (role === "assistant" && Array.isArray(sources) && sources.length > 0) {
+        const srcDiv = document.createElement("div");
+        srcDiv.className = "sources";
+        srcDiv.innerHTML = "<span>Fuentes:</span>";
+        sources.forEach((s) => {
+          const pill = document.createElement("span");
+          pill.className = "source-pill";
+          pill.textContent = s;
+          srcDiv.appendChild(pill);
+        });
+        msg.appendChild(srcDiv);
+      }
+
+      wrap.appendChild(msg);
+
+      if (role === "assistant") {
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "Copiar";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            copyBtn.textContent = "Copiado";
+            copyBtn.classList.add("copied");
+            setTimeout(() => {
+              copyBtn.textContent = "Copiar";
+              copyBtn.classList.remove("copied");
+            }, 1400);
+          } catch {
+            copyBtn.textContent = "Error";
+          }
+        });
+        actions.appendChild(copyBtn);
+        wrap.appendChild(actions);
+      }
+
+      chatInner.appendChild(wrap);
+      return { wrap, msg };
+    }
+
+    function renderWelcome() {
+      chatInner.innerHTML = "";
+      const welcome = document.createElement("div");
+      welcome.className = "welcome";
+
+      const h1 = document.createElement("h1");
+      h1.textContent = getRandomWelcomeMessage();
+
+      const suggestions = document.createElement("div");
+      suggestions.className = "suggestions";
+
+      getRandomSuggestions(3).forEach((s) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suggestion-btn ripple-host";
+        btn.textContent = s.label;
+        btn.addEventListener("click", () => sendPrompt(s.query));
+        suggestions.appendChild(btn);
+      });
+
+      welcome.appendChild(h1);
+      welcome.appendChild(suggestions);
+      chatInner.appendChild(welcome);
+    }
+
+    function renderChat() {
+      const chat = getActiveChat();
+      if (!chat || !Array.isArray(chat.messages) || !chat.messages.length) {
+        renderWelcome();
+        return;
+      }
+
+      chatInner.innerHTML = "";
+      chat.messages.forEach((m) => {
+        appendMessageNode(m.role, m.text, m.sources || []);
+      });
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function sendPrompt(text) {
+      const clean = (text || "").trim();
+      if (!clean || isSending) return;
+
+      isSending = true;
+      sendBtn.disabled = true;
+
+      let chat = getActiveChat();
+      if (!chat) {
+        chat = {
+          id: `chat-${Date.now()}`,
+          title: clean.slice(0, 38),
+          pinned: false,
+          doc: selectedDoc,
+          messages: []
+        };
+        chats.unshift(chat);
+        activeChatId = chat.id;
+      } else if (!chat.messages.length) {
+        chat.title = clean.slice(0, 38);
+      }
+
+      chat.messages.push({ role: "user", text: clean, sources: [] });
+      saveChats();
+      renderHistory();
+      renderChat();
+
+      const { wrap: typingWrap } = appendMessageNode("assistant", "", [], { typing: true });
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: clean,
+            mode: modeSelect.value,
+            doc: selectedDoc
+          })
+        });
+
+        const data = await res.json();
+        typingWrap.remove();
+
+        const answer = (data && data.answer)
+          ? data.answer
+          : (res.ok ? "Sin respuesta del modelo." : `Error del servidor (${res.status}).`);
+        const sources = Array.isArray(data?.sources) ? data.sources : [];
+
+        chat.messages.push({ role: "assistant", text: answer, sources });
+        saveChats();
+        renderChat();
+      } catch (err) {
+        typingWrap.remove();
+        chat.messages.push({
+          role: "assistant",
+          text: `No se pudo conectar con /api/chat: ${err.message || err}`,
+          sources: []
+        });
+        saveChats();
+        renderChat();
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+      }
+    }
+
+    toggleSidebar.addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+      toggleSidebar.classList.remove("pulse-mascot");
+      void toggleSidebar.offsetWidth;
+      toggleSidebar.classList.add("pulse-mascot");
+    });
+
+    newChatBtn.addEventListener("click", () => {
+      activeChatId = null;
+      renderHistory();
+      renderWelcome();
+      promptInput.focus();
+    });
+
+    filterPinnedBtn.addEventListener("click", () => {
+      onlyPinned = !onlyPinned;
+      filterPinnedBtn.classList.toggle("active", onlyPinned);
+      renderHistory();
+    });
+
+    docList.addEventListener("click", (e) => {
+      const chip = e.target.closest(".doc-chip");
+      if (!chip) return;
+      selectedDoc = chip.dataset.doc || "todos";
+      document.querySelectorAll(".doc-chip").forEach((c) => {
+        c.classList.toggle("active", c === chip);
+      });
+      updateFilterText();
+    });
+
+    attachBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      appendMessageNode("assistant", `Archivo seleccionado: ${file.name} (listo para conectar con POST /api/upload).`, []);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+      fileInput.value = "";
+    });
+
+    composerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = promptInput.value;
+      if (!val.trim()) return;
+      promptInput.value = "";
+      sendBtn.classList.remove("sent");
+      void sendBtn.offsetWidth;
+      sendBtn.classList.add("sent");
+      sendPrompt(val);
+    });
+
+    updateFilterText();
+    renderHistory();
+    renderChat();
+  </script>
+</body>
+</html>
