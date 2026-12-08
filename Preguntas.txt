@@ -1,4 +1,4 @@
-¿Qué delitos menciona el documento que se consideran graves?
+¿Qué delitos menciona el documento que se consideran graves?  
 
 ¿Qué pasa si una persona comete un delito en otro estado pero el efecto ocurre en Guanajuato?
 
@@ -37,3 +37,5 @@ Si alguien comete varios delitos en distintos momentos y de forma separada, ¿c�
 ¿En qué casos se dice que no hay concurso de delitos aunque parezca que encaja más de una norma?
 
 ------------------------------------------------------------------------------------------------------------------------------
+
+Ese comando arranca el servidor web local de tu aplicación:  uvicorn server:app --reload --host 127.0.0.1 --port 8000
