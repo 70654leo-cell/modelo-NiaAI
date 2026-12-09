@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+langchain-core
+langchain-ollama
+# Agrega aquí la librería del índice/vectorstore que use RAG/buscar.py (ej. faiss-cpu, chromadb, langchain-community)
